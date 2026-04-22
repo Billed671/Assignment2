@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    container_name: flask_server
+    ports:
+      - "5000:5000"
+    networks:
+      - traffic-net
+
+  pipeline:
+    build: ./pipeline
+    container_name: traffic_sender
+    depends_on:
+      - server
+    networks:
+      - traffic-net
+
+  client:
+    build: ./client
+    container_name: nginx_client
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+    networks:
+      - traffic-net
+
+networks:
+  traffic-net:
+    driver: bridge
